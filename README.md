@@ -1,163 +1,517 @@
-# KnowledgePilot AI — Student Edition v2
+# KnowledgePilot AI | Agentic RAG
 
-**ConsoleFlare | Agentic RAG from Scratch | Parts 1, 2 and 3**
+An intelligent, self-correcting knowledge assistant built using **LangChain, LangGraph, Groq, NVIDIA Embeddings, Pinecone and Tavily**.
 
-A runnable Python teaching project. Build a searchable knowledge base from public blog URLs and fictional local PDF/TXT documents, correct poor retrieval with public web search, then add adaptive routing and self-correction. The final graph implements **Corrective RAG, Self-RAG-inspired evaluation and Adaptive-RAG-inspired routing**. It is a controlled LangGraph workflow, not a reproduction of the original research models or a general-purpose autonomous agent.
+KnowledgePilot AI goes beyond traditional Retrieval-Augmented Generation (RAG) by dynamically selecting information sources, evaluating retrieved documents, searching the web when required, validating generated responses and correcting answers before presenting them to the user.
 
-## 1. Start here (Windows / PyCharm)
+---
 
-Extract the ZIP to a new folder. Open `KnowledgePilot_AI_Student_Edition` as the project root. Keep the original project as a backup. The existing Part 1 source, retrieval node and five local source documents are included unchanged.
+## Project Overview
 
-Use your working Part 1 Python environment if available. Select its interpreter in PyCharm (Settings > Project > Python Interpreter). Otherwise create a new virtual environment using a compatible Python version (the previous Part 1 work used Python 3.12; the original lock was captured from a later Python 3.14 environment). The previous Student Edition ran on the instructor’s Windows Python 3.12 environment. This revision needs to be retested there.
+Traditional RAG systems follow a fixed retrieval and generation pipeline. However, retrieved documents may be irrelevant, outdated or insufficient to answer a user's question accurately.
 
-```powershell
-py -3.12 -m venv .venv
-.\.venv\Scripts\python.exe -m pip install --upgrade pip
-.\.venv\Scripts\python.exe -m pip install -r requirements.txt
-Copy-Item .env.example .env
-```
+KnowledgePilot AI addresses these limitations by implementing three advanced RAG approaches:
 
-The commands use the virtual environment executable directly, so activation is optional. `requirements-original-lock.txt` is a reference snapshot from the original project, not a newly validated cross-platform lock. Prefer your already working Part 1 environment; otherwise use `requirements.txt` and resolve any dependency errors before recording. Do not install an old lock blindly. PDF loading uses Unstructured fast parsing; extra system dependencies may be required. Tokenizer setup may download encoding data.
+- **Corrective RAG (CRAG):** Evaluates retrieved documents and searches alternative sources when necessary.
+- **Adaptive RAG:** Dynamically selects between a vector database and public web search based on the user's question.
+- **Self-RAG-inspired Reflection:** Evaluates generated answers for factual grounding and usefulness, with feedback-driven regeneration.
 
-### Updating the already-tested Student Edition
+The project demonstrates how to build a controlled, decision-making Agentic RAG system using LangGraph.
 
-Use the separate v2 update ZIP to copy the changed files over your existing project root after backing them up. Do not delete or replace `.venv`, `.env`, or your local `requirements-lock.txt`. No new packages or Pinecone ingestion are required for this revision. Run the tests and live checks below again. Windows Smart App Control compatibility with the unsigned `meteorjson` binary remains unresolved; this update does not modify Windows security.
+---
 
-## 2. Configure credentials
+## Key Features
 
-Fill `.env` with your own API keys (or copy your existing Part 1 `.env` locally). Do not paste credentials into chat, recordings, or GitHub.
+- PDF, TXT and website document ingestion
+- Token-based document chunking
+- Semantic search using vector embeddings
+- Pinecone vector database integration
+- Public and internal knowledge separation
+- Intelligent source routing
+- Document relevance grading
+- Real-time web search using Tavily
+- Structured LLM outputs using Pydantic
+- Hallucination and grounding evaluation
+- Answer relevance and usefulness evaluation
+- Feedback-driven answer regeneration
+- Source attribution and citation validation
+- Controlled retry mechanisms
+- Safe abstention when sufficient evidence is unavailable
 
-| Variable | Provider |
-| --- | --- |
-| `GROQ_API_KEY` | https://console.groq.com/keys |
-| `NVIDIA_API_KEY` | https://build.nvidia.com/ |
-| `PINECONE_API_KEY` | https://app.pinecone.io/ |
-| `TAVILY_API_KEY` | https://app.tavily.com/ |
+---
 
-The default model, vector dimension, index and namespace are identical to Part 1. Check the configured index name and namespace before writes. The local documents are **fictional training data**, not real ConsoleFlare policies. Hosted services receive the question and relevant text; do not use confidential or personal information.
+## Technology Stack
 
-## 3. Check providers and run Part 1
+| Technology | Purpose |
+|---|---|
+| Python | Core programming language |
+| LangChain | LLM integration and prompt chains |
+| LangGraph | Agentic workflow orchestration |
+| Groq | LLM inference platform |
+| GPT-OSS-20B | Routing, reasoning, grading and generation |
+| NVIDIA Nemotron | Text embeddings |
+| Pinecone | Vector database |
+| Tavily | Public web search |
+| Unstructured | Document loading and processing |
+| Pydantic | Structured output validation |
+| Tiktoken | Token-based text splitting |
+| Python-dotenv | Environment variable management |
 
-```powershell
-.\.venv\Scripts\python.exe smoke_test.py all
-```
+---
 
-This is a live API check, not an offline test. It may consume provider quotas. If Pinecone reports that the index does not exist, create a dense bring-your-own-vectors index manually with the expected embedding dimension (2048 by default) and cosine metric. The index must be Ready. No script creates or deletes indexes automatically.
-
-**Already indexed during Part 1?** Reuse the same model, index and namespace. Do not re-ingest unless needed. For a fresh project, inspect the extracted content first:
-
-```powershell
-.\.venv\Scripts\python.exe ingestion.py --source local
-.\.venv\Scripts\python.exe ingestion.py --source blogs
-```
-
-Those are dry runs. If both succeed, and you intend to write to the configured index, run:
-
-```powershell
-.\.venv\Scripts\python.exe ingestion.py --source all --write
-```
-
-The original code validates both embedding modes and the index configuration before upserts. Repeated unchanged chunks use stable IDs, but changed or removed content can leave stale records; use a new namespace for a new corpus version. If a public article fails to load or embed, inspect the specific error rather than bypassing safety filters. Historical chunk counts may differ from today's website contents. Wait for query visibility, then inspect retrieval:
-
-```powershell
-.\.venv\Scripts\python.exe retrieve_demo.py "How do I remove duplicates in Pandas?" --scope public
-.\.venv\Scripts\python.exe retrieve_demo.py "What is the final project submission deadline?" --scope internal
-```
-
-## 4. Run Part 2 — Corrective RAG
-
-```powershell
-.\.venv\Scripts\python.exe run_part2.py "How do I remove duplicate rows in Pandas?" --scope public
-.\.venv\Scripts\python.exe run_part2.py "What is the final project submission deadline?" --scope internal
-.\.venv\Scripts\python.exe run_part2.py "What is Pandera used for?" --scope public
-```
-
-Part 2 retrieves, grades each result, conditionally searches the public web, grades web results and generates a candidate with valid source IDs. It does not evaluate the final answer for grounding or usefulness. Its status is `candidate` or `insufficient`.
-
-## 5. Run Part 3 — the final agent
-
-```powershell
-.\.venv\Scripts\python.exe main.py "How do I remove duplicate rows in Pandas?" --scope public
-.\.venv\Scripts\python.exe main.py "What is the final project submission deadline?" --scope internal
-.\.venv\Scripts\python.exe main.py "What is the latest stable version of Python?" --scope public --debug
-.\.venv\Scripts\python.exe main.py "What is the CEO's personal phone number?" --scope internal
-```
-
-| Question | Expected behavior (not a fixed live result) |
-| --- | --- |
-| Remove duplicates | Vector retrieval, relevance grading, candidate generation, evaluation |
-| Submission deadline | Internal retrieval only; fictional answer if supported (14 calendar days after briefing, cohort-specific displayed deadline takes precedence) |
-| Latest Python release | Prefer public web; must have current evidence or abstain |
-| Unknown private information | Never use public search under internal scope; abstain if evidence is absent |
-
-The router and graders are LLM decisions, so traces may differ between runs. The final answer is shown only when both evaluation checks pass. Rejected drafts are cleared before final output. Part 3 prints routing and evaluation reasons. The optional `--debug` flag prints candidate text and public search queries for local debugging; never use confidential data in these traces. Each invocation permits at most **3 generation attempts and 2 web-search node invocations**; provider-level retries can still cause multiple network requests. `recursion_limit=30` is a second graph-execution safeguard. If an unexpected provider exception occurs, the CLI exits with a sanitized error instead of claiming success.
-
-### Final workflow
+## System Architecture
 
 ```mermaid
 flowchart TD
-    A[Question and explicit scope] --> B{Adaptive router}
-    B -->|Vectorstore or internal| C[Retrieve]
-    B -->|Public web| D[Web search]
-    C --> E[Grade documents]
+    A[User Question] --> B{Adaptive Router}
+
+    B -->|Knowledge Base| C[Pinecone Vector Store]
+    B -->|Public Information| D[Tavily Web Search]
+
+    C --> E{Document Relevance Grader}
     D --> E
-    E -->|Useful documents| F[Generate candidate]
-    E -->|No useful documents and search allowed| D
-    E -->|No permitted evidence| X[Insufficient evidence]
-    F --> G{Evaluate grounding and usefulness}
-    G -->|Both pass| Y[Accepted answer and sources]
-    G -->|Incomplete or invalid and search allowed| D
-    G -->|Retry with feedback and existing evidence| F
-    G -->|No recovery allowed| X
+
+    E -->|Relevant Evidence| F[Generate Answer]
+    E -->|Insufficient Evidence - Search Allowed| D
+    E -->|No Permitted Evidence| K[Insufficient Evidence]
+
+    F --> G{Grounding Evaluation}
+
+    G -->|Grounded| H{Answer Quality Evaluation}
+    G -->|Ungrounded - Retry Allowed| F
+    G -->|Retry Limit Reached| K
+
+    H -->|Useful| J[Final Answer with Sources]
+    H -->|Incomplete - Search Allowed| D
+    H -->|Retry with Existing Evidence| F
+    H -->|Retry Limit Reached| K
 ```
 
-The second public search expands the query; prior evidence is retained and merged with distinct results, then graded again. Explicit Python version/release questions restrict the public search to python.org. Both evaluation checks receive cited evidence. The two evaluation checks run within one graph node. Invalid candidates skip LLM evaluation and enter the same bounded recovery policy. The code is authoritative for exact branches.
+The workflow uses conditional edges, structured state management and bounded reflection loops to control execution.
 
-## 6. Project structure
+---
+
+## Project Implementation
+
+The project is divided into three progressive stages.
+
+### Part 1: Knowledge Base and Retrieval
+
+Build the foundation of a RAG system by collecting, processing and storing information in a vector database.
+
+**Workflow:**
+
+```mermaid
+flowchart LR
+    A[PDF / TXT / Websites] --> B[Document Loading]
+    B --> C[Text Chunking]
+    C --> D[NVIDIA Embeddings]
+    D --> E[Pinecone Vector Database]
+    F[User Query] --> G[Semantic Search]
+    E --> G
+    G --> H[Relevant Documents]
+```
+
+**Concepts covered:**
+
+- Document loading
+- Text splitting
+- Embedding generation
+- Vector databases
+- Metadata
+- Semantic search
+- Document retrieval
+
+### Part 2: Corrective RAG
+
+Traditional retrieval does not guarantee that the retrieved documents contain useful information.
+
+Corrective RAG introduces a document evaluation mechanism that determines whether retrieved information is relevant to the user's question.
+
+If relevant information is unavailable in the vector database, the system can search the public web, provided the question permits external search.
+
+**Concepts covered:**
+
+- Retrieval grading
+- Conditional routing
+- Web search fallback
+- Context preparation
+- Grounded answer generation
+- Structured outputs
+
+### Part 3: Agentic RAG with Adaptive Routing and Reflection
+
+The final stage introduces intelligent source selection and answer evaluation.
+
+The system decides where to retrieve information, evaluates generated answers, collects additional evidence when appropriate and regenerates responses using evaluator feedback.
+
+**Concepts covered:**
+
+- Adaptive RAG
+- Self-RAG-inspired evaluation
+- LLM-based routing
+- Hallucination grading
+- Answer quality grading
+- Reflection loops
+- Conditional edges
+- State management
+- Bounded execution
+
+---
+
+## Knowledge Base
+
+KnowledgePilot AI uses two categories of information.
+
+### Public Knowledge
+
+Public technical articles covering:
+
+- Data cleaning using Pandas
+- Python string functions and methods
+- Date handling in Pandas
+- Data filtering in Pandas
+- Loading data using Pandas
+
+The public knowledge base can be supplemented with Tavily web search when necessary.
+
+### Internal Knowledge
+
+Local PDF and TXT documents covering:
+
+- Student support policies
+- Learning platform guidelines
+- Technical troubleshooting
+- Course catalog
+- Project submission guidelines
+
+Internal questions are restricted to vector database retrieval and are not sent to public web search.
+
+**Note:** The internal documents contain fictional information created for educational and demonstration purposes. They do not represent actual ConsoleFlare policies.
+
+---
+
+## Project Structure
 
 ```text
-KnowledgePilot_AI_Student_Edition/
-├── .env.example
-├── config.py                       # Part 1 unchanged
+KnowledgePilot_AI/
+│
+├── data/
+│   ├── course_catalog.txt
+│   ├── learning_platform_guide.pdf
+│   ├── project_submission_guidelines.pdf
+│   ├── student_support_policy.pdf
+│   └── technical_troubleshooting.txt
+│
+├── graph/
+│   ├── nodes/
+│   │   ├── retrieve.py
+│   │   ├── rag_nodes.py
+│   │   └── reflection_nodes.py
+│   │
+│   ├── state.py
+│   ├── rag_chains.py
+│   ├── reflection_chains.py
+│   ├── part2_graph.py
+│   └── part3_graph.py
+│
+├── config.py
 ├── sources.py
 ├── ingestion.py
 ├── ingest_utils.py
-├── retrieve_demo.py                # Run Part 1
-├── run_part2.py                    # Run Part 2
-├── main.py                         # Run final Part 3
-├── smoke_test.py                   # Live provider checks
+├── retrieve_demo.py
+├── run_part2.py
+├── main.py
 ├── requirements.txt
-├── data/                           # 5 fictional local files
-├── graph/
-│   ├── state.py                    # Part 1 unchanged
-│   ├── rag_chains.py                # Grading + generation
-│   ├── part2_graph.py               # Corrective RAG graph
-│   ├── reflection_chains.py         # Router + two graders
-│   ├── part3_graph.py               # Final graph
-│   └── nodes/
-│       ├── retrieve.py              # Part 1 unchanged
-│       ├── rag_nodes.py              # Shared retrieval, grading, search, generation
-│       └── reflection_nodes.py       # Feedback and bounded recovery
-├── notes/                          # GitBook-ready Markdown
-└── tests/test_workflows.py          # Optional instructor tests
+├── requirements-lock.txt
+├── requirements-original-lock.txt
+├── VERIFICATION.md
+├── .gitignore
+└── README.md
 ```
 
-The earlier complex final graph and superseded chain files are intentionally not bundled. Part 2's four-file implementation is retained, with small shared changes: cached chains and optional `feedback` passed to generation. Part 2 starts with no feedback; Part 3 supplies it on retries. `main.py` now runs the student final graph. `retrieve_demo.py` still runs the recorded retrieval checkpoint. The original ZIP remains untouched.
+---
 
-## 7. Optional no-key workflow checks
+## Installation and Setup
 
-After installing dependencies, from the project root:
+### 1. Clone the Repository
 
-```powershell
-.\.venv\Scripts\python.exe -m pytest -q
+```bash
+git clone https://github.com/Aman-gaur-1/KnowledgePilot_AI.git
+cd KnowledgePilot_AI
 ```
 
-Tests use mocked provider outputs, so no API keys or network calls are needed to run them. They cover graph paths, failed search, citation validation, grounding recovery, internal search restrictions and bounded attempts. See `VERIFICATION.md` for what was actually checked here. These tests are not a substitute for live retrieval or evaluation accuracy checks.
+### 2. Create a Virtual Environment
 
-## 8. Production limitations
+Python 3.12 is recommended based on the previously tested development environment.
 
-The `public`/`internal` scope is a teaching switch, not authentication or authorization. Only public and synthetic data are appropriate for this prototype. LLM graders may make mistakes; valid source IDs and passing evaluations do not guarantee factual correctness. Prompt instructions reduce, but do not eliminate, prompt-injection risk. There is no automatic corpus cleanup, guaranteed real-time source verification, user authentication, observability backend or persistent conversation memory. These are deliberately outside this lesson.
+```bash
+python -m venv .venv
+```
 
-Official documentation: [LangGraph Graph API](https://docs.langchain.com/oss/python/langgraph/graph-api), [Groq integration](https://docs.langchain.com/oss/python/integrations/chat/groq), [Tavily integration](https://docs.langchain.com/oss/python/integrations/tools/tavily_search).
-#   K n o w l e d g e P i l o t _ A I  
- 
+Activate the environment on Windows:
+
+```bash
+.venv\Scripts\activate
+```
+
+For macOS or Linux:
+
+```bash
+source .venv/bin/activate
+```
+
+### 3. Install Dependencies
+
+```bash
+pip install -r requirements.txt
+```
+
+Additional system dependencies may be required for PDF document processing.
+
+### 4. Configure API Keys
+
+Create a `.env` file in the root directory of the project.
+
+```env
+GROQ_API_KEY=your_groq_api_key
+NVIDIA_API_KEY=your_nvidia_api_key
+PINECONE_API_KEY=your_pinecone_api_key
+TAVILY_API_KEY=your_tavily_api_key
+```
+
+API keys can be obtained from:
+
+- Groq: https://console.groq.com/keys
+- NVIDIA: https://build.nvidia.com/
+- Pinecone: https://app.pinecone.io/
+- Tavily: https://app.tavily.com/
+
+Never commit your `.env` file or API credentials to GitHub.
+
+### 5. Configure Pinecone
+
+Create a dense, bring-your-own-vectors index in Pinecone with the following configuration:
+
+| Parameter | Value |
+|---|---|
+| Index Name | knowledgepilot-ai |
+| Dimensions | 2048 |
+| Metric | Cosine |
+| Namespace | consoleflare-knowledge |
+
+These are the project's default settings and can be configured using environment variables.
+
+Ensure that the index is ready before running document ingestion.
+
+---
+
+## Running the Project
+
+### Step 1: Document Ingestion
+
+Preview document loading and chunking without writing to Pinecone:
+
+```bash
+python ingestion.py --source all
+```
+
+Generate embeddings and store the documents in Pinecone:
+
+```bash
+python ingestion.py --source all --write
+```
+
+To ingest only local documents:
+
+```bash
+python ingestion.py --source local --write
+```
+
+To ingest only public articles:
+
+```bash
+python ingestion.py --source blogs --write
+```
+
+### Step 2: Test Document Retrieval
+
+```bash
+python retrieve_demo.py "How do I remove duplicates in Pandas?" --scope public
+```
+
+This retrieves relevant documents from Pinecone without generating an LLM response.
+
+### Step 3: Run Corrective RAG
+
+```bash
+python run_part2.py "What is Pandera used for?" --scope public
+```
+
+This executes document retrieval, relevance grading, conditional web search and candidate answer generation.
+
+### Step 4: Run the Final Agentic RAG System
+
+```bash
+python main.py "How do I remove duplicates in Pandas?" --scope public
+```
+
+For internal knowledge:
+
+```bash
+python main.py "What is the final project submission deadline?" --scope internal
+```
+
+For current public information:
+
+```bash
+python main.py "What is the latest stable version of Python?" --scope public
+```
+
+To inspect detailed execution and evaluation logs:
+
+```bash
+python main.py "What is the latest stable version of Python?" --scope public --debug
+```
+
+---
+
+## Example Use Cases
+
+| User Question | Expected Agent Behavior |
+|---|---|
+| How do I remove duplicates in Pandas? | Retrieve information from Pinecone and evaluate the answer |
+| What is Pandera used for? | Retrieve information or search the public web |
+| What is the latest stable version of Python? | Search public sources and evaluate freshness |
+| What is the project submission deadline? | Retrieve internal documents |
+| What is the CEO's personal phone number? | Abstain if supporting evidence is unavailable |
+
+Actual execution paths depend on retrieved information and LLM evaluation results.
+
+---
+
+## Traditional RAG vs Agentic RAG
+
+| Capability | Traditional RAG | KnowledgePilot AI |
+|---|---|---|
+| Document retrieval | Yes | Yes |
+| Answer generation | Yes | Yes |
+| Intelligent source selection | Usually No | Yes |
+| Document relevance evaluation | Optional | Yes |
+| Web search fallback | Optional | Yes |
+| Hallucination evaluation | Optional | Yes |
+| Answer quality evaluation | Optional | Yes |
+| Feedback-driven correction | Usually No | Yes |
+| Conditional workflows | Usually No | Yes |
+| Controlled retry mechanism | Optional | Yes |
+| Safe abstention | Optional | Yes |
+
+---
+
+## Model Configuration
+
+| Configuration | Default Value |
+|---|---|
+| LLM | openai/gpt-oss-20b |
+| Embedding Model | nvidia/nemotron-3.5-embed-1b |
+| Embedding Dimensions | 2048 |
+| Chunk Size | 500 tokens (approximate) |
+| Chunk Overlap | 50 tokens (approximate) |
+| Retrieval Top K | 4 |
+| Temperature | 0 |
+| Maximum Generation Attempts | 3 |
+| Maximum Web Search Invocations | 2 |
+| Graph Recursion Limit | 30 |
+
+---
+
+## Reliability and Safety Mechanisms
+
+KnowledgePilot AI implements several mechanisms to improve answer reliability:
+
+- Retrieved documents are evaluated before generation.
+- Generated answers are evaluated against their cited evidence.
+- Answers are checked for relevance and completeness.
+- Generated source IDs are validated programmatically.
+- Internal questions cannot trigger public web search.
+- Retry limits prevent infinite execution loops.
+- Unsupported answers are rejected.
+- Rejected drafts are not presented as final answers.
+- Document ingestion requires explicit write permission.
+
+These mechanisms reduce common RAG failure modes but do not guarantee factual accuracy or complete protection against hallucinations and prompt injection.
+
+---
+
+## Current Limitations
+
+- The application currently operates through a command-line interface.
+- Conversation history is not persistently maintained.
+- Retrieval is based on dense semantic search.
+- Query expansion is primarily rule-based.
+- Public and internal scope selection is a demonstration mechanism, not production-grade authorization.
+- Hosted AI providers process relevant questions and document content.
+- The revised workflow requires further live integration testing.
+
+See `VERIFICATION.md` for the available verification results and known compatibility limitations.
+
+---
+
+## Future Enhancements
+
+- LLM-based query rewriting
+- Hybrid search
+- Document reranking
+- Multi-query retrieval
+- Conversational memory
+- LangSmith tracing and evaluation
+- Human-in-the-loop workflows
+- Additional knowledge sources
+- Streamlit-based user interface
+- FastAPI backend
+- User authentication and authorization
+- Docker-based deployment
+
+---
+
+## Learning Objectives
+
+This project is designed for developers, AI engineers and students who want to understand how production-oriented RAG workflows are designed.
+
+By completing this project, learners will understand:
+
+- How Retrieval-Augmented Generation works
+- How documents are processed and stored in vector databases
+- How LangChain integrates language models and external services
+- How LangGraph manages stateful AI workflows
+- How AI systems make conditional decisions
+- How retrieval quality can be improved
+- How generated answers can be evaluated and corrected
+- How traditional RAG evolves into Agentic RAG
+
+---
+
+## Official Documentation
+
+- LangChain: https://docs.langchain.com/
+- LangGraph: https://docs.langchain.com/oss/python/langgraph/overview
+- Groq: https://console.groq.com/docs
+- NVIDIA: https://build.nvidia.com/
+- Pinecone: https://docs.pinecone.io/
+- Tavily: https://docs.tavily.com/
+
+---
+
+## Developed By
+
+**ConsoleFlare | Generative AI & Agentic AI**
+
+This project is part of ConsoleFlare's practical AI engineering learning initiative, focused on building intelligent applications using real-world tools and architectures.
+
+Website: https://consoleflare.com
+
+---
+
+If you find this project useful, consider giving the repository a star.
+
+**Learn. Build. Experiment. Innovate.**
