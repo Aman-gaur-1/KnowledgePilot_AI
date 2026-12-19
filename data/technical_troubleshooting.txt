@@ -1,0 +1,33 @@
+KNOWLEDGEPILOT AI | SYNTHETIC DEMONSTRATION DATA
+Technical Troubleshooting Guide | KP-TECH-001 | v1.0
+Not an actual ConsoleFlare policy. Example procedures for a fictional learning platform.
+
+1. Python interpreter mismatch
+If Python packages are installed but imports fail in VS Code, inspect the interpreter selected for the workspace. Run python --version and python -m pip --version in the terminal. Select the intended virtual environment using Python: Select Interpreter in the command palette. Restart the terminal after changing the interpreter. The Python executable used by pip should belong to the same environment that executes the script.
+
+2. Virtual environment setup on Windows
+From the project directory, run python -m venv .venv. In PowerShell, activate using .\.venv\Scripts\Activate.ps1 if permitted. Alternatively invoke .\.venv\Scripts\python.exe directly, which avoids changing execution policy. Install project dependencies using python -m pip install -r requirements.txt inside the environment. Do not install packages globally to fix a project-specific issue without understanding the impact.
+
+3. ModuleNotFoundError
+Read the missing module name in the traceback. Check whether the required distribution appears in the project's requirements file; import names and package names may differ. Use python -m pip show <distribution> to inspect installation. Verify the selected interpreter and install only the intended package. Do not blindly install packages that happen to have similar names.
+
+4. Jupyter notebook kernel issues
+A notebook kernel may use a different Python environment from the terminal. Run import sys; print(sys.executable) in a notebook cell. Compare this path with the project interpreter. Select the appropriate kernel, or install ipykernel in the intended environment if required. Restart the kernel after installing dependencies. Re-run cells in order to reconstruct variables.
+
+5. FileNotFoundError and paths
+Inspect the current working directory using pathlib.Path.cwd(). Confirm the file exists using Path.exists(). Relative paths are resolved from the working directory, not always the directory containing the script. Use pathlib and a project-relative data directory to make examples reproducible. Do not assume a file has downloaded merely because a link was opened.
+
+6. CSV encoding and delimiters
+When a CSV import fails, inspect a small sample of the file and confirm its delimiter and encoding. A UnicodeDecodeError can indicate an encoding mismatch. Do not discard malformed rows automatically, because that can silently change analysis results. Record the encoding or delimiter selected and validate row and column counts after loading.
+
+7. API authentication failures
+An HTTP 401 or 403 may indicate missing, invalid or unauthorized credentials. Check that the correct environment variable exists without printing its value. Confirm the key belongs to the correct provider and project. Restart the application after editing .env. Never paste an unmasked credential into a support ticket or public repository.
+
+8. API rate limits and network errors
+HTTP 429 usually means a provider limit has been reached. Inspect the provider's documented limits and retry guidance. Reduce request concurrency and use bounded retries with backoff. For timeouts, check connectivity and service status before retrying. A failed request should not be represented as a successful answer.
+
+9. Vector index dimension mismatch
+A vector database index must use the same dimension as the embedding vectors inserted and queried. Generate a sample embedding and check len(vector). Compare the result with the index configuration. If the embedding model changes, create a compatible index and re-embed the documents; do not silently truncate vectors to fit an existing index.
+
+10. Support handoff
+If the problem persists, submit a minimal reproducible example, the complete relevant traceback, interpreter version and steps already attempted. Remove credentials and personal data. Use Help & Support and select Technical Blocker when the error prevents lesson progress. Response targets are covered by the separate Student Support Policy.

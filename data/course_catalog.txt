@@ -1,0 +1,24 @@
+KNOWLEDGEPILOT AI | SYNTHETIC DEMONSTRATION DATA
+Fictional Course Catalog | KP-CAT-001 | v1.0
+These are invented course descriptions for an instructional RAG project. They do not describe actual ConsoleFlare offerings, pricing or eligibility.
+
+Course DA-101: Data Analytics Foundations
+Prerequisite: basic computer literacy. The course covers Python fundamentals, spreadsheet concepts, Pandas, SQL, data cleaning, exploratory analysis and dashboard fundamentals. Learners practice on fictional sales and operations datasets. The capstone is a reproducible business analytics report with a documented data preparation process.
+
+Course PY-201: Python for Data Workflows
+Prerequisite: familiarity with variables, loops and functions. Modules include collections, file handling, exceptions, modules, virtual environments, Pandas and small automation scripts. Learners practice interpreting tracebacks and validating file paths. The final exercise is a local data transformation pipeline with example input and output.
+
+Course AI-301: Applied AI Engineering
+Prerequisite: Python functions, dictionaries and basic classes. Modules include LLM invocation, prompt templates, structured outputs, embeddings, semantic retrieval, traditional RAG, tool calling and stateful agentic workflows. The demonstration capstone is KnowledgePilot AI, an evidence-backed technical support assistant. Learners must be able to explain the difference between embeddings and chat models.
+
+Course AI-302: Agentic Workflow Engineering
+Prerequisite: basic Python and familiarity with LLM and RAG concepts. The course introduces LangGraph state, nodes, edges, conditional routing, feedback loops, retrieval correction and answer evaluation. Practice emphasizes controlled failure paths, bounded retries and source references. Deployment and production authentication are separate advanced topics.
+
+Course BI-210: Business Intelligence Reporting
+Prerequisite: basic data analysis and spreadsheet skills. Modules include dimensional modeling concepts, data transformations, dashboard design, metrics, and stakeholder communication. The project is a fictional operational performance dashboard. It is not an AI agent development course.
+
+Learning resources and assessment
+Each fictional course contains recordings, lesson notes, practice exercises and a capstone where applicable. Assignment instructions appear in the learning dashboard. Final project deadlines and assessment rules are defined in the separate Project Submission Guidelines. Support hours and response targets are defined in the separate Student Support Policy.
+
+Scope limitations
+No actual fees, refund terms, job placement promises, real enrollment dates or employee salary details are included. A knowledge assistant should not infer such information from this catalog. The course IDs are fictional identifiers created for retrieval testing.

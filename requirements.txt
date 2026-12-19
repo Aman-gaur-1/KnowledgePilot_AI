@@ -1,0 +1,15 @@
+# Initial constraints for Python 3.12. Resolve and freeze after live smoke tests.
+langchain-core
+langchain-groq
+langchain-nvidia-ai-endpoints
+langchain-pinecone
+langchain-unstructured
+langchain-text-splitters
+langchain-tavily
+langgraph
+pinecone
+unstructured[pdf]
+python-dotenv
+pydantic
+tiktoken
+pytest
